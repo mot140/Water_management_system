@@ -84,8 +84,10 @@ def get_centers(binary_img, min_area=15, min_dist=18):
     return detected_centers
 
 
-def cell_rect(r, c, w, h, rows=ROWS, cols=COLS):
+def cell_rect(r, c, w, h, rows=None, cols=None):
     """セル(r, c)の画素範囲 (x1, y1, x2, y2) を返す"""
+    rows = ROWS if rows is None else rows
+    cols = COLS if cols is None else cols
     x1, x2 = c * w // cols, (c + 1) * w // cols - 1
     y1, y2 = r * h // rows, (r + 1) * h // rows - 1
     return x1, y1, x2, y2
@@ -110,11 +112,13 @@ def save_cells_csv(records, save_path="data/colored_cells.csv"):
     print(f"塗ったセルの座標をCSVに保存しました: {save_path} ({len(records)}行)")
 
 
-def touched_cells(cx, cy, w, h, rows=ROWS, cols=COLS, radius=5):
+def touched_cells(cx, cy, w, h, rows=None, cols=None, radius=5):
     """
     center(cx, cy)を中心とする半径 radius の円に触れている格子セル (r, c) のリストを返す。
     radius=0 の場合は center を含むセル1つだけ。
     """
+    rows = ROWS if rows is None else rows
+    cols = COLS if cols is None else cols
     cells = []
 
     # 候補となるセルの範囲（円の外接矩形がかかる行・列）
@@ -137,11 +141,13 @@ def touched_cells(cx, cy, w, h, rows=ROWS, cols=COLS, radius=5):
     return cells
 
 
-def fill_cells(frame, centers, rows=ROWS, cols=COLS, color=(0, 255, 0), alpha=0.4, touch_radius=5):
+def fill_cells(frame, centers, rows=None, cols=None, color=(0, 255, 0), alpha=0.4, touch_radius=5):
     """
     center座標に触れている格子セルを塗りつぶす。
     :return: 着色後のframe, 着色されたセルの集合 {(r, c), ...}
     """
+    rows = ROWS if rows is None else rows
+    cols = COLS if cols is None else cols
     h, w = frame.shape[:2]
     overlay = frame.copy()
     colored_cells = set()
@@ -164,8 +170,10 @@ def fill_cells(frame, centers, rows=ROWS, cols=COLS, color=(0, 255, 0), alpha=0.
     return result, colored_cells
 
 
-def draw_grid_lines(frame, rows=ROWS, cols=COLS, color=(0, 0, 255), thickness=1):
+def draw_grid_lines(frame, rows=None, cols=None, color=(0, 0, 255), thickness=1):
     """格子線を frame に直接描画する"""
+    rows = ROWS if rows is None else rows
+    cols = COLS if cols is None else cols
     h, w = frame.shape[:2]
 
     for r in range(rows + 1):
