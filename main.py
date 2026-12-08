@@ -1,12 +1,9 @@
 from src.camera_setting import camera_starting
 from setup import setup
 import glob
-
+from src import orbit_plt
 
 def ask_model_settings():
-    """Ask for the model dimensions and grid divisions before processing starts."""
-    from src import orbit_plt
-
     while True:
         try:
             width = float(input("モデルの幅（mm）: "))

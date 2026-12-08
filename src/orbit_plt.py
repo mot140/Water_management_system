@@ -519,3 +519,10 @@ def calc_spatial_dispersion(cell_dict: dict):
         "coverage_percent": round(float(coverage_ratio * 100), 2), # 動画全体の分散割合 (%)
         "visited_cells": int(visited_cells),               # 通過したセル数
     }
+def coverage_rate_setup(x,y):
+    print(np.zeros((x,y),dtype=np.int32))
+    return
+def coverage_rate(x,y):
+    """"""
+
+if __name__ == '__main__': coverage_rate_setup(ROWS,COLS)
