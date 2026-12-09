@@ -4,7 +4,7 @@ import matplotlib.pyplot as plt
 import csv
 import os
 
-ROWS, COLS = 80, 40
+ROWS, COLS = None , None
 test_list = []
 
 
@@ -254,7 +254,15 @@ def update_lrt_frames(cell_dic, active_beads_cells):
                 cell_dic[(r, c)]["active_beads"][bead_id] = 1
 
 
-def process_frame(img, tracks, cell_dic: dict, max_distance=40, draw_orbit=False, show_grid=True, touch_radius=5, frame_no=0, records=None, dispersion_records=None):
+def process_frame(img, tracks, cell_dic: dict, 
+                  max_distance=40, 
+                  draw_orbit=False, 
+                  show_grid=True, 
+                  touch_radius=5, 
+                  frame_no=0, 
+                  records=None, 
+                  dispersion_records=None,
+                  coverage_grid = None):
     """1フレームごとの検出・格子の塗りつぶし・格子線表示・トラッキング"""
     mask = blue_detect(img)
     centers = get_centers(mask)
@@ -271,7 +279,9 @@ def process_frame(img, tracks, cell_dic: dict, max_distance=40, draw_orbit=False
 
     # centerに触れている格子セルを塗る
     img, colored_cells = fill_cells(img, centers, touch_radius=touch_radius)
-
+    if coverage_grid is not None:
+        for r, c in colored_cells:
+            coverage_grid = visit_rate(r, c, coverage_grid)
     # ↓ 追加：塗ったセルの座標を記録（行・列の順に並べる）
     if records is not None:
         cell_dic = count_cells(colored_cells, cell_dic)
@@ -327,7 +337,7 @@ def process_frame(img, tracks, cell_dic: dict, max_distance=40, draw_orbit=False
     if draw_orbit:
         drawOrbit(new_tracks, img)
 
-    return img, new_tracks, cell_dic
+    return img, new_tracks, cell_dic,coverage_grid
 
 
 def sum_colored_cells(cell_dic):
@@ -519,8 +529,12 @@ def calc_spatial_dispersion(cell_dict: dict):
         "coverage_percent": round(float(coverage_ratio * 100), 2), # 動画全体の分散割合 (%)
         "visited_cells": int(visited_cells),               # 通過したセル数
     }
-def coverage_rate_setup(x,y):
+def coverage_rate_setup(x = None, y = None):
+    if x == None:
+        x = ROWS
+    if y == None:
 
+        y = COLS
     return np.zeros((x,y),dtype=np.int32)
 
 def visit_rate(x , y , np_list):
@@ -537,4 +551,3 @@ if __name__ == '__main__':
     np_list = visit_rate(2,3,np_list)
     np_list = visit_rate(1,2,np_list)
     print("被覆率:",coverage_rate(np_list))
-    

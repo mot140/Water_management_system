@@ -24,7 +24,6 @@ def camera_starting(video_path):
     folder,video_stem = get_next_dir_number(video_path)
     cap = cv2.VideoCapture(video_path)
     fps = cap.get(cv2.CAP_PROP_FPS)
-    print(fps)
     cnt = 0
     tracks = {}
     records = []
@@ -87,7 +86,8 @@ def camera_starting(video_path):
         [[0, 0], [OUT_WIDTH, 0], [OUT_WIDTH, OUT_HEIGHT], [0, OUT_HEIGHT]]
     )
     M = cv2.getPerspectiveTransform(src_pts, dst_pts)
-
+    np_list = coverage_rate_setup()
+    print("np_list:",np_list.size)
     cap.set(cv2.CAP_PROP_POS_FRAMES, 0)
     tracks = {}
     save_frame(display_img,str(folder),str(cnt))
@@ -98,7 +98,7 @@ def camera_starting(video_path):
         if not ret:
             break
         cropped_frame = cv2.warpPerspective(frame, M, (OUT_WIDTH, OUT_HEIGHT))
-        cropped_frame, tracks,cell_dict = process_frame(cropped_frame, tracks,cell_dic=cell_dict,frame_no=cnt,records=records,dispersion_records=dispersion_records)
+        cropped_frame, tracks,cell_dict ,np_list= process_frame(cropped_frame, tracks,cell_dic=cell_dict,frame_no=cnt,records=records,dispersion_records=dispersion_records,coverage_grid=np_list)
 
         cv2.imshow("Cropped & Normalized Frame", cropped_frame)
         save_frame(cropped_frame,str(folder),str(cnt))
@@ -123,4 +123,6 @@ def camera_starting(video_path):
     if base_frame is not None:
         save_lrt_heatmap(base_frame, cell_dict, key="mean_lrt", save_path=f"data/{video_stem}/lrt_mean_heatmap.png")
         save_lrt_heatmap(base_frame, cell_dict, key="max_lrt", save_path=f"data/{video_stem}/lrt_max_heatmap.png")
-
+    if np_list is not None:
+        rate = coverage_rate(np_list)
+        print(f"被覆率： {rate:.4f} ({rate:.2%})")
