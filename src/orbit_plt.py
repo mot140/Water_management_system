@@ -520,9 +520,21 @@ def calc_spatial_dispersion(cell_dict: dict):
         "visited_cells": int(visited_cells),               # 通過したセル数
     }
 def coverage_rate_setup(x,y):
-    print(np.zeros((x,y),dtype=np.int32))
-    return
-def coverage_rate(x,y):
-    """"""
 
-if __name__ == '__main__': coverage_rate_setup(ROWS,COLS)
+    return np.zeros((x,y),dtype=np.int32)
+
+def visit_rate(x , y , np_list):
+    np_list[x,y] = 1
+    return np_list
+
+def coverage_rate(np_list):
+    rate = np.count_nonzero(np_list == 1)
+    return rate / np_list.size
+
+if __name__ == '__main__':
+    # テストコード
+    np_list = coverage_rate_setup(4,4)
+    np_list = visit_rate(2,3,np_list)
+    np_list = visit_rate(1,2,np_list)
+    print("被覆率:",coverage_rate(np_list))
+    
