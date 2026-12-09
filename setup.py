@@ -11,7 +11,6 @@ def setup():
 def setup_dir():
     os.makedirs('mov',exist_ok=True)
     os.makedirs('img',exist_ok=True)
-    os.makedirs('test_folder',exist_ok=True)
     os.makedirs('data',exist_ok=True)
 
 def setup_package(req_path="requirements.txt"):
